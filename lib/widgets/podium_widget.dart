@@ -22,151 +22,169 @@ class PodiumWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 16),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            const Color(0xFF16213E),
-            const Color(0xFF1A1A2E),
-          ],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ),
-        borderRadius: BorderRadius.circular(20),
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(36),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 30, offset: const Offset(0, 15)),
+        ],
       ),
       child: Column(
         children: [
-          const Text(
-            '🏆 Top 3',
+          Text(
+            'GLORY PODIUM',
             style: TextStyle(
-              color: Colors.white,
-              fontSize: 20,
+              color: AppTheme.primaryColor,
+              fontSize: 10,
               fontWeight: FontWeight.bold,
+              letterSpacing: 3,
             ),
           ),
-          const SizedBox(height: 24),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              // 2nd place
-              _buildPodiumItem(
-                name: secondName,
-                score: secondScore,
-                rank: 2,
-                height: 90,
-                color: AppTheme.silverColor,
-              ),
-              const SizedBox(width: 8),
-              // 1st place
-              _buildPodiumItem(
-                name: firstName,
-                score: firstScore,
-                rank: 1,
-                height: 120,
-                color: AppTheme.goldColor,
-              ),
-              const SizedBox(width: 8),
-              // 3rd place
-              _buildPodiumItem(
-                name: thirdName,
-                score: thirdScore,
-                rank: 3,
-                height: 70,
-                color: AppTheme.bronzeColor,
-              ),
-            ],
+          const SizedBox(height: 48),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                // 2nd place
+                _buildModernPodium(
+                  context,
+                  name: secondName,
+                  score: secondScore,
+                  rank: 2,
+                  height: 110,
+                  baseColor: AppTheme.silverColor,
+                  gradient: [const Color(0xFFBDC3C7), const Color(0xFF2C3E50)],
+                ),
+                const SizedBox(width: 12),
+                // 1st place
+                _buildModernPodium(
+                  context,
+                  name: firstName,
+                  score: firstScore,
+                  rank: 1,
+                  height: 160,
+                  baseColor: AppTheme.goldColor,
+                  gradient: AppTheme.goldGradient,
+                  isMajor: true,
+                ),
+                const SizedBox(width: 12),
+                // 3rd place
+                _buildModernPodium(
+                  context,
+                  name: thirdName,
+                  score: thirdScore,
+                  rank: 3,
+                  height: 90,
+                  baseColor: AppTheme.bronzeColor,
+                  gradient: [const Color(0xFFD38312), const Color(0xFFA83279)],
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildPodiumItem({
+  Widget _buildModernPodium(
+    BuildContext context, {
     required String name,
     required int score,
     required int rank,
     required double height,
-    required Color color,
+    required Color baseColor,
+    required List<Color> gradient,
+    bool isMajor = false,
   }) {
     return Column(
       children: [
-        // Avatar with glow for 1st
         Stack(
-          alignment: Alignment.center,
+          alignment: Alignment.topCenter,
+          clipBehavior: Clip.none,
           children: [
-            if (rank == 1)
-              Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: color.withValues(alpha: 0.6),
-                      blurRadius: 16,
-                      spreadRadius: 4,
-                    ),
-                  ],
+            if (isMajor)
+              const Positioned(
+                top: -30,
+                child: Icon(Icons.auto_awesome_rounded, color: AppTheme.goldColor, size: 32),
+              ),
+            Container(
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(colors: gradient),
+                boxShadow: [
+                  BoxShadow(color: baseColor.withValues(alpha: 0.3), blurRadius: 15, offset: const Offset(0, 8)),
+                ],
+              ),
+              child: CircleAvatar(
+                radius: isMajor ? 36 : 28,
+                backgroundColor: Colors.white,
+                child: CircleAvatar(
+                  radius: isMajor ? 33 : 25,
+                  backgroundColor: baseColor.withValues(alpha: 0.1),
+                  child: Text(
+                    name.isNotEmpty ? name[0] : '?',
+                    style: TextStyle(color: baseColor, fontWeight: FontWeight.bold, fontSize: isMajor ? 28 : 20),
+                  ),
                 ),
               ),
-            CircleAvatar(
-              radius: rank == 1 ? 28 : 22,
-              backgroundColor: color.withValues(alpha: 0.3),
-              child: Text(
-                name.isNotEmpty ? name[0] : '?',
-                style: TextStyle(
-                  color: color,
-                  fontWeight: FontWeight.bold,
-                  fontSize: rank == 1 ? 22 : 18,
+            ),
+            Positioned(
+              bottom: -10,
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(color: baseColor, shape: BoxShape.circle),
+                  child: Text('#$rank', style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.bold)),
                 ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 24),
         Text(
           name.split(' ').first,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.bold,
-            fontSize: 12,
+            fontSize: isMajor ? 15 : 13,
           ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
         Text(
-          '$score pts',
-          style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600),
+          '$score',
+          style: TextStyle(color: baseColor, fontSize: isMajor ? 18 : 14, fontWeight: FontWeight.bold),
         ),
-        const SizedBox(height: 8),
-        // Podium bar
+        const SizedBox(height: 12),
         Container(
-          width: 85,
+          width: 76,
           height: height,
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [
-                color.withValues(alpha: 0.6),
-                color.withValues(alpha: 0.2),
-              ],
+              colors: [gradient[0].withValues(alpha: 0.8), gradient[1].withValues(alpha: 0.9)],
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
             ),
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(12),
-              topRight: Radius.circular(12),
-            ),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+            boxShadow: [
+              BoxShadow(color: gradient[0].withValues(alpha: 0.2), blurRadius: 10, offset: const Offset(0, 5)),
+            ],
           ),
-          child: Center(
-            child: Text(
-              '#$rank',
-              style: TextStyle(
-                color: color,
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                'PTS',
+                style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 1),
               ),
-            ),
+              const Icon(Icons.keyboard_arrow_up_rounded, color: Colors.white, size: 16),
+            ],
           ),
         ),
       ],

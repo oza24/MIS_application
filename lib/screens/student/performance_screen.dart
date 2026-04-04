@@ -28,210 +28,202 @@ class PerformanceScreen extends StatelessWidget {
     );
 
     return Scaffold(
-      backgroundColor: AppTheme.surfaceDark,
-      appBar: AppBar(title: const Text('Performance')),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: AppBar(
+        title: const Text('Performance Analytics', style: TextStyle(fontWeight: FontWeight.bold)),
+        elevation: 0,
+        backgroundColor: Colors.transparent,
+      ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Score Breakdown ───────────────────
+            // ── Premium Score Card ───────────────────
             Container(
-              padding: const EdgeInsets.all(20),
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
               decoration: BoxDecoration(
-                gradient: LinearGradient(colors: AppTheme.primaryGradient),
-                borderRadius: BorderRadius.circular(20),
+                gradient: LinearGradient(
+                  colors: [AppTheme.primaryColor, AppTheme.secondaryColor],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(36),
+                boxShadow: [
+                  BoxShadow(color: AppTheme.primaryColor.withValues(alpha: 0.3), blurRadius: 30, offset: const Offset(0, 15)),
+                ],
               ),
               child: Column(
                 children: [
-                  const Text('Overall Score', style: TextStyle(color: Colors.white70, fontSize: 14)),
-                  const SizedBox(height: 4),
-                  Text(
-                    overallScore.toStringAsFixed(1),
-                    style: const TextStyle(color: Colors.white, fontSize: 48, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  Text('OVERALL PERFORMANCE', 
+                    style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 2)),
+                  const SizedBox(height: 32),
+                  Stack(
+                    alignment: Alignment.center,
                     children: [
-                      _scoreComponent('Attendance', user.attendancePercent, '40%', AppTheme.successGreen),
-                      _scoreComponent('Marks', user.marksPercent, '40%', AppTheme.primaryColor),
-                      _scoreComponent('Activities', user.activitiesPercent, '20%', AppTheme.accentGold),
+                      SizedBox(
+                        width: 160,
+                        height: 160,
+                        child: CircularProgressIndicator(
+                          value: overallScore / 100,
+                          strokeWidth: 16,
+                          backgroundColor: Colors.white.withValues(alpha: 0.1),
+                          valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                          strokeCap: StrokeCap.round,
+                        ),
+                      ),
+                      Column(
+                        children: [
+                          Text(overallScore.toStringAsFixed(1),
+                              style: const TextStyle(color: Colors.white, fontSize: 48, fontWeight: FontWeight.bold, height: 1)),
+                          Text('MASTERY', style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1)),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 48),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      _vibrantScoreComp('ATTENDANCE', user.attendancePercent, Icons.calendar_today_rounded),
+                      _vibrantScoreComp('GRADES', user.marksPercent, Icons.auto_graph_rounded),
+                      _vibrantScoreComp('PRESTIGE', user.activitiesPercent, Icons.emoji_events_rounded),
                     ],
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 16),
-
-            // ── Formula Card ─────────────────────
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppTheme.surfaceCard,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white10),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.functions, color: AppTheme.accentGold, size: 20),
-                  const SizedBox(width: 10),
-                  const Expanded(
-                    child: Text(
-                      'Score = (Attendance × 40%) + (Marks × 40%) + (Activities × 20%)',
-                      style: TextStyle(color: Colors.white54, fontSize: 12),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 32),
 
             // ── Insight ──────────────────────────
             InsightCard(message: suggestion),
-            const SizedBox(height: 20),
+            SizedBox(height: 30),
 
             // ── Attendance Trend ──────────────────
-            const Text('📊 Attendance Trend',
-                style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 12),
-            Container(
-              height: 200,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppTheme.surfaceCard,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: LineChart(
-                LineChartData(
-                  gridData: FlGridData(show: false),
-                  titlesData: FlTitlesData(
-                    leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                    rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                    topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                    bottomTitles: AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        reservedSize: 22,
-                        getTitlesWidget: (value, meta) {
-                          final idx = value.toInt();
-                          if (idx >= 0 && idx < labels.length && idx % 2 == 0) {
-                            return Text(labels[idx],
-                                style: const TextStyle(color: Colors.white38, fontSize: 10));
-                          }
-                          return const SizedBox.shrink();
-                        },
-                      ),
-                    ),
-                  ),
-                  borderData: FlBorderData(show: false),
-                  lineBarsData: [
-                    LineChartBarData(
-                      spots: attendanceTrend
-                          .asMap()
-                          .entries
-                          .map((e) => FlSpot(e.key.toDouble(), e.value))
-                          .toList(),
-                      isCurved: true,
-                      color: AppTheme.successGreen,
-                      barWidth: 3,
-                      dotData: FlDotData(show: false),
-                      belowBarData: BarAreaData(
-                        show: true,
-                        color: AppTheme.successGreen.withValues(alpha: 0.1),
-                      ),
-                    ),
-                  ],
-                  minY: 50,
-                  maxY: 100,
-                ),
-              ),
+            _buildChartSection(
+              context,
+              title: '📊 Attendance Trend',
+              color: AppTheme.successGreen,
+              data: attendanceTrend,
+              labels: labels,
+              minY: 60,
+              maxY: 100,
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 30),
 
             // ── Marks Trend ──────────────────────
-            const Text('📈 Marks Trend',
-                style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 12),
-            Container(
-              height: 200,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppTheme.surfaceCard,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: LineChart(
-                LineChartData(
-                  gridData: FlGridData(show: false),
-                  titlesData: FlTitlesData(
-                    leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                    rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                    topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                    bottomTitles: AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        reservedSize: 22,
-                        getTitlesWidget: (value, meta) {
-                          final idx = value.toInt();
-                          if (idx >= 0 && idx < labels.length && idx % 2 == 0) {
-                            return Text(labels[idx],
-                                style: const TextStyle(color: Colors.white38, fontSize: 10));
-                          }
-                          return const SizedBox.shrink();
-                        },
-                      ),
-                    ),
-                  ),
-                  borderData: FlBorderData(show: false),
-                  lineBarsData: [
-                    LineChartBarData(
-                      spots: marksTrend
-                          .asMap()
-                          .entries
-                          .map((e) => FlSpot(e.key.toDouble(), e.value))
-                          .toList(),
-                      isCurved: true,
-                      color: AppTheme.primaryColor,
-                      barWidth: 3,
-                      dotData: FlDotData(show: false),
-                      belowBarData: BarAreaData(
-                        show: true,
-                        color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                      ),
-                    ),
-                  ],
-                  minY: 50,
-                  maxY: 100,
-                ),
-              ),
+            _buildChartSection(
+              context,
+              title: '📈 Marks Trend',
+              color: AppTheme.primaryColor,
+              data: marksTrend,
+              labels: labels,
+              minY: 40,
+              maxY: 100,
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 30),
 
             // ── Low Attendance Subjects ───────────
             if (lowSubjects.isNotEmpty) ...[
-              const Text('🚨 Low Attendance Subjects',
-                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 12),
+              Text('🚨 Low Attendance Subjects',
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 18, fontWeight: FontWeight.bold)),
+              SizedBox(height: 16),
               ...lowSubjects.map((s) => Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.only(bottom: 12),
                 child: AttendanceAlertCard(subject: s),
               )),
             ],
-            const SizedBox(height: 24),
+            SizedBox(height: 40),
           ],
         ),
       ),
     );
   }
 
-  Widget _scoreComponent(String label, double value, String weight, Color color) {
+  Widget _buildChartSection(BuildContext context,
+      {required String title, required Color color, required List<double> data, required List<String> labels, required double minY, required double maxY}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 18, fontWeight: FontWeight.bold)),
+        SizedBox(height: 16),
+        Container(
+          height: 240,
+          padding: const EdgeInsets.fromLTRB(10, 24, 24, 10),
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.02), blurRadius: 15, offset: const Offset(0, 5))],
+          ),
+          child: LineChart(
+            LineChartData(
+              gridData: FlGridData(
+                show: true,
+                drawVerticalLine: false,
+                getDrawingHorizontalLine: (value) => FlLine(color: Colors.black.withValues(alpha: 0.05), strokeWidth: 1),
+              ),
+              titlesData: FlTitlesData(
+                leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 30, getTitlesWidget: (val, _) => Text(val.toInt().toString(), style: TextStyle(color: Colors.grey, fontSize: 10)))),
+                rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                bottomTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    reservedSize: 30,
+                    getTitlesWidget: (value, meta) {
+                      final idx = value.toInt();
+                      if (idx >= 0 && idx < labels.length && idx % 2 == 0) {
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 10),
+                          child: Text(labels[idx], style: TextStyle(color: Colors.grey, fontSize: 10)),
+                        );
+                      }
+                      return const SizedBox.shrink();
+                    },
+                  ),
+                ),
+              ),
+              borderData: FlBorderData(show: false),
+              lineBarsData: [
+                LineChartBarData(
+                  spots: data.asMap().entries.map((e) => FlSpot(e.key.toDouble(), e.value)).toList(),
+                  isCurved: true,
+                  color: color,
+                  barWidth: 4,
+                  isStrokeCapRound: true,
+                  dotData: FlDotData(
+                    show: true,
+                    getDotPainter: (spot, percent, barData, index) => FlDotCirclePainter(radius: 4, color: Colors.white, strokeWidth: 3, strokeColor: color),
+                  ),
+                  belowBarData: BarAreaData(
+                    show: true,
+                    gradient: LinearGradient(
+                      colors: [color.withValues(alpha: 0.2), color.withValues(alpha: 0.0)],
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                    ),
+                  ),
+                ),
+              ],
+              minY: minY,
+              maxY: maxY,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _vibrantScoreComp(String label, double value, IconData icon) {
     return Column(
       children: [
+        Icon(icon, color: Colors.white.withValues(alpha: 0.7), size: 20),
+        const SizedBox(height: 8),
         Text('${value.toInt()}%',
-            style: TextStyle(color: color, fontSize: 20, fontWeight: FontWeight.bold)),
+            style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
         const SizedBox(height: 4),
-        Text(label, style: const TextStyle(color: Colors.white54, fontSize: 11)),
-        Text('× $weight', style: TextStyle(color: Colors.white38, fontSize: 10)),
+        Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 0.5)),
       ],
     );
   }

@@ -26,38 +26,40 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.surfaceDark,
-      appBar: AppBar(title: const Text('Mark Attendance')),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: AppBar(
+        title: Text('Mark Attendance', style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface)),
+        elevation: 0,
+        backgroundColor: Colors.transparent,
+        iconTheme: IconThemeData(color: Theme.of(context).colorScheme.onSurface),
+      ),
       body: Column(
         children: [
           // Selectors
           Container(
+            margin: const EdgeInsets.all(16),
             padding: const EdgeInsets.all(16),
-            color: AppTheme.surfaceCard,
+            decoration: BoxDecoration(
+              color: Theme.of(context).cardColor,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 15, offset: Offset(0, 5))],
+            ),
             child: Row(
               children: [
                 Expanded(
-                  child: DropdownButtonFormField<String>(
+                  child: _buildDropdown(
                     value: _selectedSubject,
-                    decoration: const InputDecoration(labelText: 'Subject', labelStyle: TextStyle(color: Colors.white54)),
-                    dropdownColor: AppTheme.surfaceCard,
-                    style: const TextStyle(color: Colors.white),
-                    items: ['Data Structures', 'Algorithms', 'DBMS', 'OS']
-                        .map((s) => DropdownMenuItem(value: s, child: Text(s, style: const TextStyle(fontSize: 13))))
-                        .toList(),
+                    label: 'Subject',
+                    items: ['Data Structures', 'Algorithms', 'DBMS', 'OS'],
                     onChanged: (val) => setState(() => _selectedSubject = val!),
                   ),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: 16),
                 Expanded(
-                  child: DropdownButtonFormField<String>(
+                  child: _buildDropdown(
                     value: _selectedClass,
-                    decoration: const InputDecoration(labelText: 'Class', labelStyle: TextStyle(color: Colors.white54)),
-                    dropdownColor: AppTheme.surfaceCard,
-                    style: const TextStyle(color: Colors.white),
-                    items: ['CS-A', 'CS-B', 'IT-A']
-                        .map((c) => DropdownMenuItem(value: c, child: Text(c)))
-                        .toList(),
+                    label: 'Class',
+                    items: ['CS-A', 'CS-B', 'IT-A'],
                     onChanged: (val) => setState(() => _selectedClass = val!),
                   ),
                 ),
@@ -67,20 +69,22 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
 
           // Stats bar
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            color: AppTheme.surfaceLight.withValues(alpha: 0.3),
+            margin: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            decoration: BoxDecoration(
+              color: AppTheme.primaryColor.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(16),
+            ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Present: ${_attendance.values.where((v) => v).length}',
-                    style: const TextStyle(color: AppTheme.successGreen, fontWeight: FontWeight.bold)),
-                Text('Absent: ${_attendance.values.where((v) => !v).length}',
-                    style: const TextStyle(color: AppTheme.dangerRed, fontWeight: FontWeight.bold)),
-                Text('Total: ${students.length}',
-                    style: const TextStyle(color: Colors.white54)),
+                _buildStatText('Present', '${_attendance.values.where((v) => v).length}', AppTheme.successGreen),
+                _buildStatText('Absent', '${_attendance.values.where((v) => !v).length}', AppTheme.dangerRed),
+                _buildStatText('Total', '${students.length}', Theme.of(context).colorScheme.onSurface),
               ],
             ),
           ),
+          SizedBox(height: 8),
 
           // Student List
           Expanded(
@@ -91,35 +95,41 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
                 final student = students[index];
                 final isPresent = _attendance[student.id] ?? true;
                 return Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
-                    color: AppTheme.surfaceCard,
-                    borderRadius: BorderRadius.circular(12),
+                    color: Theme.of(context).cardColor,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.02), blurRadius: 8)],
                     border: Border.all(
                       color: isPresent
                           ? AppTheme.successGreen.withValues(alpha: 0.3)
                           : AppTheme.dangerRed.withValues(alpha: 0.3),
+                      width: 1.5,
                     ),
                   ),
                   child: Row(
                     children: [
-                      CircleAvatar(
-                        radius: 18,
-                        backgroundColor: (isPresent ? AppTheme.successGreen : AppTheme.dangerRed).withValues(alpha: 0.2),
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: (isPresent ? AppTheme.successGreen : AppTheme.dangerRed).withValues(alpha: 0.1),
+                          shape: BoxShape.circle,
+                        ),
                         child: Text(student.name[0],
                             style: TextStyle(
                               color: isPresent ? AppTheme.successGreen : AppTheme.dangerRed,
                               fontWeight: FontWeight.bold,
+                              fontSize: 16,
                             )),
                       ),
-                      const SizedBox(width: 12),
+                      SizedBox(width: 16),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(student.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-                            Text(student.email, style: const TextStyle(color: Colors.white38, fontSize: 12)),
+                            Text(student.name, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.bold, fontSize: 16)),
+                            Text(student.email, style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5), fontSize: 13)),
                           ],
                         ),
                       ),
@@ -147,9 +157,37 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
           );
         },
         backgroundColor: AppTheme.successGreen,
-        icon: const Icon(Icons.save),
-        label: const Text('Submit', style: TextStyle(fontWeight: FontWeight.bold)),
+        icon: Icon(Icons.save, color: Colors.white),
+        label: Text('Submit', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
       ),
+    );
+  }
+
+  Widget _buildDropdown({required String value, required String label, required List<String> items, required Function(String?) onChanged}) {
+    return DropdownButtonFormField<String>(
+      value: value,
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: Colors.black12)),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: Colors.black12)),
+        filled: true,
+        fillColor: Theme.of(context).scaffoldBackgroundColor,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      ),
+      dropdownColor: Theme.of(context).cardColor,
+      style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w600),
+      items: items.map((s) => DropdownMenuItem(value: s, child: Text(s, style: TextStyle(fontSize: 13)))).toList(),
+      onChanged: onChanged,
+    );
+  }
+
+  Widget _buildStatText(String label, String value, Color color) {
+    return Column(
+      children: [
+        Text(value, style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 18)),
+        Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6), fontSize: 12)),
+      ],
     );
   }
 }

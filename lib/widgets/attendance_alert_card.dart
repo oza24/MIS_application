@@ -35,7 +35,7 @@ class AttendanceAlertCard extends StatelessWidget {
               size: 22,
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,8 +46,8 @@ class AttendanceAlertCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         subject.name,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurface,
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
                         ),
@@ -70,12 +70,12 @@ class AttendanceAlertCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
                 Text(
                   'You have only ${subject.attendance.toStringAsFixed(0)}% attendance in ${subject.name}.',
-                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 12),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
                 Text(
                   '💡 Attend next ${subject.classesNeededFor75} classes to reach 75%',
                   style: TextStyle(

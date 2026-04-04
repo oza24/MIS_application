@@ -28,7 +28,10 @@ class CampusQuestApp extends StatelessWidget {
     return MaterialApp(
       title: 'CampusQuest',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.darkTheme,
+      theme: AppTheme.lightTheme,
+      // Optional: Add darkTheme support
+      darkTheme: AppTheme.darkTheme,
+      themeMode: ThemeMode.light, // Default to light
       initialRoute: '/login',
       routes: {
         '/login': (context) => const LoginScreen(),

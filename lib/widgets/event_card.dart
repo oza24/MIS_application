@@ -65,46 +65,46 @@ class _EventCardState extends State<EventCard> {
                 ),
               ),
               if (widget.event.isFeatured)
-                const Icon(Icons.star, color: AppTheme.accentGold, size: 18),
+                Icon(Icons.star, color: AppTheme.accentGold, size: 18),
             ],
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           Text(
             widget.event.title,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurface,
               fontSize: 15,
               fontWeight: FontWeight.bold,
             ),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           Text(
             widget.event.description,
-            style: const TextStyle(color: Colors.white54, fontSize: 11),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), fontSize: 11),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           Row(
             children: [
-              const Icon(Icons.calendar_today, color: Colors.white38, size: 13),
-              const SizedBox(width: 4),
+              Icon(Icons.calendar_today, color: Colors.white38, size: 13),
+              SizedBox(width: 4),
               Text(
                 widget.event.date,
-                style: const TextStyle(color: Colors.white54, fontSize: 12),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), fontSize: 12),
               ),
               const Spacer(),
-              const Icon(Icons.people, color: Colors.white38, size: 13),
-              const SizedBox(width: 4),
+              Icon(Icons.people, color: Colors.white38, size: 13),
+              SizedBox(width: 4),
               Text(
                 '${widget.event.participants}',
-                style: const TextStyle(color: Colors.white54, fontSize: 12),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), fontSize: 12),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
@@ -128,7 +128,7 @@ class _EventCardState extends State<EventCard> {
               ),
               child: Text(
                 _isJoined ? '✓ Joined' : 'Join',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
               ),
             ),
           ),

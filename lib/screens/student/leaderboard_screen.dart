@@ -34,7 +34,6 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
     final leaderboard = MockDataService.getMockLeaderboard();
     final classLeaderboard = MockDataService.getMockClassLeaderboard();
 
-    // Sort based on filter
     final sorted = List.of(leaderboard);
     switch (_selectedFilter) {
       case 'Attendance':
@@ -51,85 +50,126 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
     }
 
     return Scaffold(
-      backgroundColor: AppTheme.surfaceDark,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Leaderboard'),
-        bottom: TabBar(
-          controller: _tabController,
-          indicatorColor: AppTheme.accentGold,
-          labelColor: AppTheme.accentGold,
-          unselectedLabelColor: Colors.white54,
-          tabs: const [
-            Tab(text: 'Students'),
-            Tab(text: 'Classes'),
-          ],
+        title: Text('Hall of Fame', style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface, fontSize: 22, letterSpacing: -0.5)),
+        elevation: 0,
+        backgroundColor: Colors.transparent,
+        iconTheme: IconThemeData(color: Theme.of(context).colorScheme.onSurface),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(60),
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.04),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: TabBar(
+              controller: _tabController,
+              indicator: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                gradient: LinearGradient(colors: [AppTheme.primaryColor, AppTheme.secondaryColor]),
+                boxShadow: [BoxShadow(color: AppTheme.primaryColor.withValues(alpha: 0.3), blurRadius: 12, offset: const Offset(0, 4))],
+              ),
+              indicatorSize: TabBarIndicatorSize.tab,
+              dividerColor: Colors.transparent,
+              labelColor: Colors.white,
+              unselectedLabelColor: Colors.grey.shade600,
+              labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, letterSpacing: 0.5),
+              tabs: const [
+                Tab(child: Text('STUDENTS')),
+                Tab(child: Text('COLLECTIVES')),
+              ],
+            ),
+          ),
         ),
       ),
       body: TabBarView(
         controller: _tabController,
         children: [
           // ── Student Leaderboard ────────────────
-          Column(
-            children: [
-              // Filters
-              SizedBox(
-                height: 50,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  children: AppConstants.leaderboardFilters.map((filter) {
-                    final isSelected = _selectedFilter == filter;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text(filter),
-                        selected: isSelected,
-                        onSelected: (_) => setState(() => _selectedFilter = filter),
-                        selectedColor: AppTheme.primaryColor,
-                        backgroundColor: AppTheme.surfaceCard,
-                        labelStyle: TextStyle(
-                          color: isSelected ? Colors.white : Colors.white54,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
-                        ),
-                        side: BorderSide.none,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Column(
+                  children: [
+                    const SizedBox(height: 12),
+                    // Filters
+                    SizedBox(
+                      height: 60,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+                        children: AppConstants.leaderboardFilters.map((filter) {
+                          final isSelected = _selectedFilter == filter;
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 12),
+                            child: GestureDetector(
+                              onTap: () => setState(() => _selectedFilter = filter),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 300),
+                                padding: const EdgeInsets.symmetric(horizontal: 24),
+                                decoration: BoxDecoration(
+                                  color: isSelected ? AppTheme.primaryColor.withValues(alpha: 0.1) : Theme.of(context).cardColor,
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color: isSelected ? AppTheme.primaryColor.withValues(alpha: 0.3) : Colors.black.withValues(alpha: 0.05),
+                                    width: 1.5
+                                  ),
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    filter.toUpperCase(),
+                                    style: TextStyle(
+                                      color: isSelected ? AppTheme.primaryColor : Colors.grey.shade500,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 10,
+                                      letterSpacing: 1,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
                       ),
-                    );
-                  }).toList(),
+                    ),
+                  ],
                 ),
               ),
-              // Podium
               if (sorted.length >= 3)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: PodiumWidget(
-                    firstName: sorted[0].name,
-                    firstScore: sorted[0].score,
-                    secondName: sorted[1].name,
-                    secondScore: sorted[1].score,
-                    thirdName: sorted[2].name,
-                    thirdScore: sorted[2].score,
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                    child: PodiumWidget(
+                      firstName: sorted[0].name,
+                      firstScore: sorted[0].score,
+                      secondName: sorted[1].name,
+                      secondScore: sorted[1].score,
+                      thirdName: sorted[2].name,
+                      thirdScore: sorted[2].score,
+                    ),
                   ),
                 ),
-              const SizedBox(height: 12),
-              // Rest of list
-              Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: sorted.length,
-                  itemBuilder: (context, index) {
-                    final entry = sorted[index];
-                    return LeaderboardItemWidget(
-                      rank: index + 1,
-                      name: entry.name,
-                      score: entry.score,
-                      badgeLevel: entry.badgeLevel,
-                      isCurrentUser: entry.id == 's1',
-                    );
-                  },
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                sliver: SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                      final entry = sorted[index];
+                      return LeaderboardItemWidget(
+                        rank: index + 1,
+                        name: entry.name,
+                        score: entry.score,
+                        badgeLevel: entry.badgeLevel,
+                        isCurrentUser: entry.id == 's1',
+                      );
+                    },
+                    childCount: sorted.length,
+                  ),
                 ),
               ),
+              const SliverToBoxAdapter(child: SizedBox(height: 32)),
             ],
           ),
 
@@ -139,49 +179,52 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
             itemCount: classLeaderboard.length,
             itemBuilder: (context, index) {
               final cls = classLeaderboard[index];
+              final isTop = index == 0;
               return Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.all(16),
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: AppTheme.surfaceCard,
-                  borderRadius: BorderRadius.circular(16),
-                  border: index == 0
-                      ? Border.all(color: AppTheme.accentGold.withValues(alpha: 0.5), width: 1.5)
-                      : null,
+                  color: Theme.of(context).cardColor,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.02), blurRadius: 10)],
+                  border: isTop
+                      ? Border.all(color: AppTheme.accentGold.withValues(alpha: 0.3), width: 2)
+                      : Border.all(color: Colors.black.withValues(alpha: 0.01)),
                 ),
                 child: Row(
                   children: [
-                    // Rank
                     Container(
-                      width: 40,
-                      height: 40,
+                      width: 44,
+                      height: 44,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: index < 3
-                            ? [AppTheme.goldColor, AppTheme.silverColor, AppTheme.bronzeColor][index].withValues(alpha: 0.2)
-                            : Colors.white10,
+                            ? [AppTheme.goldColor, AppTheme.silverColor, AppTheme.bronzeColor][index].withValues(alpha: 0.1)
+                            : Colors.grey.withValues(alpha: 0.05),
                       ),
                       child: Center(
                         child: Text(
-                          '#${cls.rank}',
+                          '#${index + 1}',
                           style: TextStyle(
                             color: index < 3
                                 ? [AppTheme.goldColor, AppTheme.silverColor, AppTheme.bronzeColor][index]
-                                : Colors.white54,
+                                : Colors.grey,
                             fontWeight: FontWeight.bold,
+                            fontSize: 16,
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 14),
+                    SizedBox(width: 16),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(cls.className,
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-                          Text('${cls.studentCount} students · Avg: ${cls.avgPerformance.toStringAsFixed(1)}%',
-                              style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                              style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.bold, fontSize: 17)),
+                          SizedBox(height: 4),
+                          Text('${cls.studentCount} active students',
+                              style: TextStyle(color: Colors.grey, fontSize: 12)),
                         ],
                       ),
                     ),
@@ -189,8 +232,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text('${cls.totalBadgePoints}',
-                            style: const TextStyle(color: AppTheme.accentGold, fontWeight: FontWeight.bold, fontSize: 18)),
-                        const Text('badge pts', style: TextStyle(color: Colors.white38, fontSize: 10)),
+                            style: TextStyle(color: AppTheme.primaryColor, fontWeight: FontWeight.bold, fontSize: 20)),
+                        Text('points', style: TextStyle(color: Colors.grey, fontSize: 10, fontWeight: FontWeight.bold)),
                       ],
                     ),
                   ],

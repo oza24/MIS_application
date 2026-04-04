@@ -59,15 +59,15 @@ class BadgeWidget extends StatelessWidget {
                             end: Alignment.bottomRight,
                           )
                         : null,
-                    color: badge.isUnlocked ? null : Colors.grey[800],
+                    color: badge.isUnlocked ? null : Colors.grey[200],
                     border: Border.all(
-                      color: badge.isUnlocked ? badge.levelColor : Colors.grey[600]!,
-                      width: 2,
+                      color: badge.isUnlocked ? badge.levelColor : Colors.white,
+                      width: 3,
                     ),
                   ),
                   child: Icon(
                     badge.icon,
-                    color: badge.isUnlocked ? Colors.white : Colors.grey[500],
+                    color: badge.isUnlocked ? Colors.white : Colors.grey[400],
                     size: size * 0.35,
                   ),
                 ),
@@ -77,11 +77,11 @@ class BadgeWidget extends StatelessWidget {
                     height: size * 0.85,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Colors.black.withValues(alpha: 0.4),
+                      color: Colors.white.withValues(alpha: 0.6),
                     ),
                     child: Icon(
                       Icons.lock,
-                      color: Colors.white54,
+                      color: Colors.grey[400],
                       size: size * 0.25,
                     ),
                   ),
@@ -94,9 +94,9 @@ class BadgeWidget extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: badge.isUnlocked ? Colors.white : Colors.white54,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: badge.isUnlocked ? 1.0 : 0.5),
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
               ),
             ),
             if (showProgress && !badge.isUnlocked) ...[
@@ -107,8 +107,8 @@ class BadgeWidget extends StatelessWidget {
                   borderRadius: BorderRadius.circular(4),
                   child: LinearProgressIndicator(
                     value: badge.progress,
-                    backgroundColor: Colors.grey[700],
-                    valueColor: AlwaysStoppedAnimation<Color>(badge.levelColor),
+                    backgroundColor: Colors.grey[300],
+                    valueColor: AlwaysStoppedAnimation<Color>(badge.levelColor.withValues(alpha: 0.7)),
                     minHeight: 3,
                   ),
                 ),

@@ -25,24 +25,30 @@ class _BadgesScreenState extends State<BadgesScreen> {
     final unlocked = allBadges.where((b) => b.isUnlocked).length;
 
     return Scaffold(
-      backgroundColor: AppTheme.surfaceDark,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Badges'),
+        title: Text('PRESTIGE COLLECTION', style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface, fontSize: 18, letterSpacing: 1.5)),
+        elevation: 0,
+        backgroundColor: Colors.transparent,
+        iconTheme: IconThemeData(color: Theme.of(context).colorScheme.onSurface),
         actions: [
           Container(
-            margin: const EdgeInsets.only(right: 16),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            margin: const EdgeInsets.only(right: 24, top: 8, bottom: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
-              color: AppTheme.accentGold.withValues(alpha: 0.2),
+              gradient: AppTheme.goldGradient.map((c) => c.withValues(alpha: 0.1)).toList().isNotEmpty 
+                ? LinearGradient(colors: [AppTheme.accentGold.withValues(alpha: 0.1), AppTheme.accentAmber.withValues(alpha: 0.1)])
+                : null,
               borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppTheme.accentGold.withValues(alpha: 0.2)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.military_tech, color: AppTheme.accentGold, size: 18),
-                const SizedBox(width: 4),
+                const Icon(Icons.military_tech_rounded, color: AppTheme.accentGold, size: 20),
+                const SizedBox(width: 8),
                 Text('$unlocked/${allBadges.length}',
-                    style: const TextStyle(color: AppTheme.accentGold, fontWeight: FontWeight.bold, fontSize: 14)),
+                    style: const TextStyle(color: AppTheme.accentGold, fontWeight: FontWeight.bold, fontSize: 13, letterSpacing: 1)),
               ],
             ),
           ),
@@ -50,45 +56,62 @@ class _BadgesScreenState extends State<BadgesScreen> {
       ),
       body: Column(
         children: [
-          // Category filter chips
+          const SizedBox(height: 24),
+          // Category filter pills
           SizedBox(
-            height: 50,
+            height: 60,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
               itemCount: categories.length,
               itemBuilder: (context, index) {
                 final cat = categories[index];
                 final isSelected = _selectedCategory == cat;
                 return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(cat),
-                    selected: isSelected,
-                    onSelected: (_) => setState(() => _selectedCategory = cat),
-                    selectedColor: AppTheme.primaryColor,
-                    backgroundColor: AppTheme.surfaceCard,
-                    labelStyle: TextStyle(
-                      color: isSelected ? Colors.white : Colors.white54,
-                      fontWeight: FontWeight.w600,
+                  padding: const EdgeInsets.only(right: 12),
+                  child: GestureDetector(
+                    onTap: () => setState(() => _selectedCategory = cat),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 300),
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      decoration: BoxDecoration(
+                        color: isSelected ? AppTheme.primaryColor.withValues(alpha: 0.1) : Theme.of(context).cardColor,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: isSelected ? AppTheme.primaryColor.withValues(alpha: 0.3) : Colors.black.withValues(alpha: 0.05),
+                          width: 1.5
+                        ),
+                        boxShadow: [
+                          if (isSelected) BoxShadow(color: AppTheme.primaryColor.withValues(alpha: 0.1), blurRadius: 10, offset: const Offset(0, 4)),
+                        ],
+                      ),
+                      child: Center(
+                        child: Text(
+                          cat.toUpperCase(),
+                          style: TextStyle(
+                            color: isSelected ? AppTheme.primaryColor : Colors.grey.shade500,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 10,
+                            letterSpacing: 1,
+                          ),
+                        ),
+                      ),
                     ),
-                    side: BorderSide.none,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                   ),
                 );
               },
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           // Badges grid
           Expanded(
             child: GridView.builder(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                childAspectRatio: 0.85,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
+                childAspectRatio: 0.82,
+                crossAxisSpacing: 20,
+                mainAxisSpacing: 20,
               ),
               itemCount: filteredBadges.length,
               itemBuilder: (context, index) {
@@ -108,65 +131,90 @@ class _BadgesScreenState extends State<BadgesScreen> {
   void _showBadgeDetail(BuildContext context, AppBadge badge) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppTheme.surfaceCard,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
       builder: (context) {
-        return Padding(
-          padding: const EdgeInsets.all(24),
+        return Container(
+          padding: const EdgeInsets.fromLTRB(28, 12, 28, 48),
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(40)),
+            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 30)],
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 40, height: 4,
-                decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)),
+                width: 44, height: 5,
+                decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.05), borderRadius: BorderRadius.circular(10)),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 48),
               Container(
-                width: 80, height: 80,
+                width: 120, height: 120,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: badge.isUnlocked
-                      ? LinearGradient(colors: [badge.levelColor, badge.levelColor.withValues(alpha: 0.5)])
-                      : null,
-                  color: badge.isUnlocked ? null : Colors.grey[800],
-                  boxShadow: badge.isUnlocked ? [BoxShadow(color: badge.levelColor.withValues(alpha: 0.5), blurRadius: 20)] : null,
+                  gradient: badge.isUnlocked 
+                    ? LinearGradient(colors: [badge.levelColor, badge.levelColor.withValues(alpha: 0.7)])
+                    : null,
+                  color: badge.isUnlocked ? null : Colors.black.withValues(alpha: 0.05),
+                  boxShadow: badge.isUnlocked ? [BoxShadow(color: badge.levelColor.withValues(alpha: 0.3), blurRadius: 25, spreadRadius: 5)] : null,
                 ),
-                child: Icon(badge.icon, color: Colors.white, size: 36),
+                child: Icon(badge.icon, color: badge.isUnlocked ? Colors.white : Colors.grey.shade400, size: 56),
               ),
-              const SizedBox(height: 16),
-              Text(badge.name, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 4),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                decoration: BoxDecoration(
-                  color: badge.levelColor.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(badge.level, style: TextStyle(color: badge.levelColor, fontWeight: FontWeight.bold, fontSize: 13)),
-              ),
+              const SizedBox(height: 32),
+              Text(badge.name, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 26, fontWeight: FontWeight.bold, letterSpacing: -0.5)),
               const SizedBox(height: 12),
-              Text(badge.description, style: const TextStyle(color: Colors.white70, fontSize: 14), textAlign: TextAlign.center),
-              const SizedBox(height: 8),
-              Text('Criteria: ${badge.criteria}', style: const TextStyle(color: Colors.white38, fontSize: 12)),
-              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                decoration: BoxDecoration(
+                  color: badge.levelColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: badge.levelColor.withValues(alpha: 0.2)),
+                ),
+                child: Text(badge.level.toUpperCase(), style: TextStyle(color: badge.levelColor, fontWeight: FontWeight.bold, fontSize: 11, letterSpacing: 1)),
+              ),
+              const SizedBox(height: 32),
+              Text(badge.description, 
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 16, height: 1.5), 
+                textAlign: TextAlign.center),
+              const SizedBox(height: 48),
               if (!badge.isUnlocked) ...[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('MASTERY PROGRESS', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4), fontWeight: FontWeight.bold, fontSize: 11, letterSpacing: 1.5)),
+                    Text('${(badge.progress * 100).toInt()}%', style: TextStyle(color: badge.levelColor, fontWeight: FontWeight.bold, fontSize: 13)),
+                  ],
+                ),
+                const SizedBox(height: 12),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(10),
                   child: LinearProgressIndicator(
                     value: badge.progress,
-                    backgroundColor: Colors.grey[700],
+                    backgroundColor: Colors.black.withValues(alpha: 0.05),
                     valueColor: AlwaysStoppedAnimation<Color>(badge.levelColor),
-                    minHeight: 8,
+                    minHeight: 10,
                   ),
                 ),
-                const SizedBox(height: 8),
-                Text('${(badge.progress * 100).toInt()}% complete', style: TextStyle(color: badge.levelColor, fontSize: 13)),
               ],
               if (badge.isUnlocked)
-                const Text('✅ Unlocked!', style: TextStyle(color: Colors.green, fontSize: 16, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 16),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 20),
+                  decoration: BoxDecoration(
+                    color: AppTheme.successGreen.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppTheme.successGreen.withValues(alpha: 0.2)),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.verified_rounded, color: AppTheme.successGreen, size: 24),
+                      const SizedBox(width: 12),
+                      const Text('PRESTIGE UNLOCKED', style: TextStyle(color: AppTheme.successGreen, fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 1)),
+                    ],
+                  ),
+                ),
             ],
           ),
         );
@@ -183,79 +231,78 @@ class _BadgeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return InkWell(
       onTap: onTap,
+      borderRadius: BorderRadius.circular(32),
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: AppTheme.surfaceCard,
-          borderRadius: BorderRadius.circular(16),
-          border: badge.isUnlocked
-              ? Border.all(color: badge.levelColor.withValues(alpha: 0.4), width: 1.5)
-              : Border.all(color: Colors.white10),
-          boxShadow: badge.isUnlocked
-              ? [BoxShadow(color: badge.levelColor.withValues(alpha: 0.1), blurRadius: 12)]
-              : null,
+          color: Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(32),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 15, offset: const Offset(0, 5)),
+          ],
+          border: Border.all(
+            color: badge.isUnlocked ? badge.levelColor.withValues(alpha: 0.2) : Colors.black.withValues(alpha: 0.03),
+            width: 1.5
+          ),
         ),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                if (badge.isUnlocked)
-                  Container(
-                    width: 54, height: 54,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      boxShadow: [BoxShadow(color: badge.levelColor.withValues(alpha: 0.4), blurRadius: 12, spreadRadius: 2)],
+            Expanded(
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  if (badge.isUnlocked)
+                    Container(
+                      width: 50, height: 50,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        boxShadow: [BoxShadow(color: badge.levelColor.withValues(alpha: 0.3), blurRadius: 15, spreadRadius: 2)],
+                      ),
                     ),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: badge.isUnlocked ? badge.levelColor.withValues(alpha: 0.1) : Colors.grey.withValues(alpha: 0.05),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(badge.icon, color: badge.isUnlocked ? badge.levelColor : Colors.grey.shade400, size: 32),
                   ),
-                CircleAvatar(
-                  radius: 26,
-                  backgroundColor: badge.isUnlocked ? badge.levelColor.withValues(alpha: 0.3) : Colors.grey[800],
-                  child: Icon(badge.icon, color: badge.isUnlocked ? badge.levelColor : Colors.grey[600], size: 26),
-                ),
-                if (!badge.isUnlocked)
-                  CircleAvatar(
-                    radius: 26,
-                    backgroundColor: Colors.black38,
-                    child: const Icon(Icons.lock, color: Colors.white38, size: 18),
-                  ),
-              ],
+                  if (!badge.isUnlocked)
+                    Positioned(
+                      bottom: 0, right: 0,
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                        child: Icon(Icons.lock_rounded, color: Colors.grey.shade400, size: 12),
+                      ),
+                    ),
+                ],
+              ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 16),
             Text(
               badge.name,
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: badge.isUnlocked ? Colors.white : Colors.white54,
+                color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.bold,
                 fontSize: 13,
+                letterSpacing: -0.2,
               ),
-            ),
-            const SizedBox(height: 4),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: badge.levelColor.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(badge.level, style: TextStyle(color: badge.levelColor, fontSize: 11, fontWeight: FontWeight.bold)),
             ),
             const SizedBox(height: 8),
-            if (!badge.isUnlocked)
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  value: badge.progress,
-                  backgroundColor: Colors.grey[700],
-                  valueColor: AlwaysStoppedAnimation<Color>(badge.levelColor),
-                  minHeight: 4,
-                ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: badge.levelColor.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8),
               ),
+              child: Text(badge.level.toUpperCase(), style: TextStyle(color: badge.levelColor, fontSize: 8, fontWeight: FontWeight.bold, letterSpacing: 0.5)),
+            ),
           ],
         ),
       ),

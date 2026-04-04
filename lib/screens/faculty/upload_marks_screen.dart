@@ -25,37 +25,39 @@ class _UploadMarksScreenState extends State<UploadMarksScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.surfaceDark,
-      appBar: AppBar(title: const Text('Upload Marks')),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: AppBar(
+        title: Text('Upload Marks', style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface)),
+        elevation: 0,
+        backgroundColor: Colors.transparent,
+        iconTheme: IconThemeData(color: Theme.of(context).colorScheme.onSurface),
+      ),
       body: Column(
         children: [
           Container(
+            margin: const EdgeInsets.all(16),
             padding: const EdgeInsets.all(16),
-            color: AppTheme.surfaceCard,
+            decoration: BoxDecoration(
+              color: Theme.of(context).cardColor,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 15, offset: Offset(0, 5))],
+            ),
             child: Row(
               children: [
                 Expanded(
-                  child: DropdownButtonFormField<String>(
+                  child: _buildDropdown(
                     value: _selectedSubject,
-                    decoration: const InputDecoration(labelText: 'Subject', labelStyle: TextStyle(color: Colors.white54)),
-                    dropdownColor: AppTheme.surfaceCard,
-                    style: const TextStyle(color: Colors.white),
-                    items: ['Data Structures', 'Algorithms', 'DBMS', 'OS']
-                        .map((s) => DropdownMenuItem(value: s, child: Text(s, style: const TextStyle(fontSize: 13))))
-                        .toList(),
+                    label: 'Subject',
+                    items: ['Data Structures', 'Algorithms', 'DBMS', 'OS'],
                     onChanged: (val) => setState(() => _selectedSubject = val!),
                   ),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: 16),
                 Expanded(
-                  child: DropdownButtonFormField<String>(
+                  child: _buildDropdown(
                     value: _selectedExam,
-                    decoration: const InputDecoration(labelText: 'Exam', labelStyle: TextStyle(color: Colors.white54)),
-                    dropdownColor: AppTheme.surfaceCard,
-                    style: const TextStyle(color: Colors.white),
-                    items: ['Mid-Semester', 'End-Semester', 'Quiz 1', 'Quiz 2']
-                        .map((e) => DropdownMenuItem(value: e, child: Text(e, style: const TextStyle(fontSize: 13))))
-                        .toList(),
+                    label: 'Exam',
+                    items: ['Mid-Semester', 'End-Semester', 'Quiz 1', 'Quiz 2'],
                     onChanged: (val) => setState(() => _selectedExam = val!),
                   ),
                 ),
@@ -64,41 +66,48 @@ class _UploadMarksScreenState extends State<UploadMarksScreen> {
           ),
           Expanded(
             child: ListView.builder(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               itemCount: _students.length,
               itemBuilder: (context, index) {
                 final student = _students[index];
                 return Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.all(14),
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
-                    color: AppTheme.surfaceCard,
-                    borderRadius: BorderRadius.circular(14),
+                    color: Theme.of(context).cardColor,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.02), blurRadius: 8)],
                   ),
                   child: Row(
                     children: [
-                      CircleAvatar(
-                        radius: 18,
-                        backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.3),
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                          shape: BoxShape.circle,
+                        ),
                         child: Text(student['name'][0],
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                            style: TextStyle(color: AppTheme.primaryColor, fontWeight: FontWeight.bold, fontSize: 16)),
                       ),
-                      const SizedBox(width: 12),
+                      SizedBox(width: 16),
                       Expanded(
                         child: Text(student['name'],
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                            style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.bold, fontSize: 16)),
                       ),
                       SizedBox(
-                        width: 80,
+                        width: 90,
                         child: TextField(
                           controller: student['marks'],
-                          style: const TextStyle(color: Colors.white, fontSize: 16),
+                          style: TextStyle(color: AppTheme.primaryColor, fontSize: 16, fontWeight: FontWeight.bold),
                           keyboardType: TextInputType.number,
                           textAlign: TextAlign.center,
                           decoration: InputDecoration(
                             suffixText: '/100',
-                            suffixStyle: const TextStyle(color: Colors.white38, fontSize: 12),
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                            suffixStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4), fontSize: 12),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                            fillColor: Theme.of(context).scaffoldBackgroundColor,
+                            filled: true,
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                           ),
                         ),
                       ),
@@ -120,9 +129,28 @@ class _UploadMarksScreenState extends State<UploadMarksScreen> {
           );
         },
         backgroundColor: AppTheme.primaryColor,
-        icon: const Icon(Icons.cloud_upload),
-        label: const Text('Submit Marks', style: TextStyle(fontWeight: FontWeight.bold)),
+        icon: Icon(Icons.cloud_upload, color: Colors.white),
+        label: Text('Submit Marks', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
       ),
+    );
+  }
+
+  Widget _buildDropdown({required String value, required String label, required List<String> items, required Function(String?) onChanged}) {
+    return DropdownButtonFormField<String>(
+      value: value,
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: Colors.black12)),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: Colors.black12)),
+        filled: true,
+        fillColor: Theme.of(context).scaffoldBackgroundColor,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      ),
+      dropdownColor: Theme.of(context).cardColor,
+      style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w600),
+      items: items.map((s) => DropdownMenuItem(value: s, child: Text(s, style: TextStyle(fontSize: 13)))).toList(),
+      onChanged: onChanged,
     );
   }
 }

@@ -11,19 +11,19 @@ class NotificationsScreen extends StatelessWidget {
     final notifications = MockDataService.getMockNotifications();
 
     return Scaffold(
-      backgroundColor: AppTheme.surfaceDark,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Notifications'),
+        title: Text('Notifications'),
         actions: [
           TextButton(
             onPressed: () {},
-            child: const Text('Mark all read',
+            child: Text('Mark all read',
                 style: TextStyle(color: AppTheme.accentGold, fontSize: 13)),
           ),
         ],
       ),
       body: notifications.isEmpty
-          ? const Center(
+          ? Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

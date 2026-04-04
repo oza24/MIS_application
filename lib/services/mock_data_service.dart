@@ -33,6 +33,32 @@ class MockDataService {
     ];
   }
 
+  static List<AppUser> getMockFacultyUsers() {
+    return [
+      AppUser(id: 'f1', name: 'Dr. Rajesh Kumar', email: 'rajesh@campus.edu', role: UserRole.faculty, department: 'Computer Science', totalScore: 850, attendancePercent: 96),
+      AppUser(id: 'f2', name: 'Prof. Sunita Rao', email: 'sunita@campus.edu', role: UserRole.faculty, department: 'IT', totalScore: 780, attendancePercent: 92),
+      AppUser(id: 'f3', name: 'Dr. Amit Trivedi', email: 'amit@campus.edu', role: UserRole.faculty, department: 'ECE', totalScore: 810, attendancePercent: 94),
+      AppUser(id: 'f4', name: 'Ms. Pooja Sharma', email: 'pooja@campus.edu', role: UserRole.faculty, department: 'Mathematics', totalScore: 720, attendancePercent: 90),
+    ];
+  }
+
+  static List<AppUser> getMockStaffUsers() {
+    return [
+      AppUser(id: 'st1', name: 'Ramesh Prasad', email: 'ramesh@campus.edu', role: UserRole.staff, department: 'Maintenance', totalScore: 720),
+      AppUser(id: 'st2', name: 'Suman Lata', email: 'suman@campus.edu', role: UserRole.staff, department: 'Library', totalScore: 680),
+      AppUser(id: 'st3', name: 'Kishore Kumar', email: 'kishore@campus.edu', role: UserRole.staff, department: 'IT Support', totalScore: 750),
+      AppUser(id: 'st4', name: 'Geeta Devi', email: 'geeta@campus.edu', role: UserRole.staff, department: 'Administration', totalScore: 640),
+    ];
+  }
+
+  static List<AppUser> getAllMappedUsers() {
+    return [
+      ...getMockStudents(),
+      ...getMockFacultyUsers(),
+      ...getMockStaffUsers(),
+    ];
+  }
+
   // ─── SUBJECTS ──────────────────────────────────
   static List<Subject> getMockSubjects() {
     return [

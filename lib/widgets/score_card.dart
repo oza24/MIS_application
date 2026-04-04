@@ -17,19 +17,24 @@ class ScoreCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: AppTheme.primaryGradient,
+          colors: [AppTheme.primaryColor, AppTheme.secondaryColor],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(32),
         boxShadow: [
           BoxShadow(
-            color: AppTheme.primaryGradient[0].withValues(alpha: 0.4),
-            blurRadius: 15,
-            offset: const Offset(0, 8),
+            color: AppTheme.primaryColor.withValues(alpha: 0.3),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+          BoxShadow(
+            color: AppTheme.secondaryColor.withValues(alpha: 0.2),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
@@ -40,41 +45,60 @@ class ScoreCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Your Score',
+                  'YOUR MASTERY SCORE',
                   style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  totalScore.toString(),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 42,
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    letterSpacing: -1,
+                    letterSpacing: 1.5,
                   ),
                 ),
                 const SizedBox(height: 8),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      totalScore.toString(),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 48,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: -1.5,
+                        height: 1,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      'pts',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.5),
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
+                    color: Colors.white.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.leaderboard, color: AppTheme.accentGold, size: 16),
-                      const SizedBox(width: 4),
+                      Icon(Icons.military_tech_rounded, color: AppTheme.accentGold, size: 18),
+                      const SizedBox(width: 6),
                       Text(
-                        'Rank #$rank',
-                        style: const TextStyle(
+                        'RANK #$rank',
+                        style: TextStyle(
                           color: AppTheme.accentGold,
                           fontWeight: FontWeight.bold,
-                          fontSize: 14,
+                          fontSize: 13,
+                          letterSpacing: 1.1,
                         ),
                       ),
                     ],
@@ -84,8 +108,8 @@ class ScoreCard extends StatelessWidget {
             ),
           ),
           CircularPercentIndicator(
-            radius: 55,
-            lineWidth: 8,
+            radius: 60,
+            lineWidth: 10,
             percent: progress.clamp(0.0, 1.0),
             center: Column(
               mainAxisSize: MainAxisSize.min,
@@ -94,21 +118,27 @@ class ScoreCard extends StatelessWidget {
                   '${(progress * 100).toInt()}%',
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 20,
+                    fontSize: 22,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const Text(
-                  'Overall',
-                  style: TextStyle(color: Colors.white60, fontSize: 11),
+                Text(
+                  'OVERALL',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.5),
+                    fontSize: 9,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1,
+                  ),
                 ),
               ],
             ),
             progressColor: AppTheme.accentGold,
-            backgroundColor: Colors.white24,
+            backgroundColor: Colors.white.withValues(alpha: 0.15),
             circularStrokeCap: CircularStrokeCap.round,
             animation: true,
-            animationDuration: 1200,
+            animationDuration: 1500,
+            curve: Curves.easeOutCubic,
           ),
         ],
       ),

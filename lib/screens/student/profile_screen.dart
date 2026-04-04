@@ -14,92 +14,117 @@ class ProfileScreen extends StatelessWidget {
     final subjects = MockDataService.getMockSubjects();
 
     return Scaffold(
-      backgroundColor: AppTheme.surfaceDark,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: Text('My Profile', style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface)),
+        elevation: 0,
+        backgroundColor: Colors.transparent,
+        iconTheme: IconThemeData(color: Theme.of(context).colorScheme.onSurface),
         actions: [
           IconButton(
-            icon: const Icon(Icons.logout, color: Colors.white54),
+            icon: Icon(Icons.logout_rounded, color: Colors.red.withValues(alpha: 0.6)),
             onPressed: () {
               AuthService.logout();
               Navigator.pushReplacementNamed(context, '/login');
             },
           ),
+          const SizedBox(width: 8),
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
         child: Column(
           children: [
-            // ── Profile Header ───────────────────
+            // ── Premium Profile Header ───────────────────
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
               decoration: BoxDecoration(
-                gradient: LinearGradient(colors: AppTheme.primaryGradient),
-                borderRadius: BorderRadius.circular(20),
+                gradient: LinearGradient(
+                  colors: [AppTheme.primaryColor, AppTheme.secondaryColor],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(40),
+                boxShadow: [
+                  BoxShadow(color: AppTheme.primaryColor.withValues(alpha: 0.3), blurRadius: 30, offset: const Offset(0, 15)),
+                ],
               ),
               child: Column(
                 children: [
-                  CircleAvatar(
-                    radius: 40,
-                    backgroundColor: Colors.white.withValues(alpha: 0.2),
-                    child: Text(user.name[0],
-                        style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold)),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(user.name,
-                      style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 4),
-                  Text('${user.department} · ${user.className}',
-                      style: const TextStyle(color: Colors.white60, fontSize: 14)),
-                  const SizedBox(height: 12),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(20),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 3),
                     ),
-                    child: Text('🔥 ${user.currentStreak}-day streak · ${user.streakLevel}',
-                        style: const TextStyle(color: AppTheme.accentGold, fontWeight: FontWeight.bold)),
+                    child: CircleAvatar(
+                      radius: 54,
+                      backgroundColor: Colors.white24,
+                      child: Text(user.name[0],
+                          style: const TextStyle(color: Colors.white, fontSize: 48, fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Text(user.name,
+                      style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold, height: 1.1)),
+                  const SizedBox(height: 8),
+                  Text('${user.department} · ${user.className}',
+                      style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 14, fontWeight: FontWeight.w600, letterSpacing: 0.5)),
+                  const SizedBox(height: 24),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                    ),
+                    child: Text('🔥 ${user.currentStreak}-DAY STREAK · ${user.streakLevel}',
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12, letterSpacing: 1.5)),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 32),
 
             // ── Stats ────────────────────────────
             Row(
               children: [
-                _statTile('Score', user.totalScore.toString(), AppTheme.accentGold),
-                _statTile('Rank', '#${user.rank}', AppTheme.primaryColor),
-                _statTile('Badges', badges.length.toString(), AppTheme.successGreen),
+                _statTile(context, 'Score', user.totalScore.toString(), AppTheme.accentGold),
+                _statTile(context, 'Rank', '#${user.rank}', AppTheme.primaryColor),
+                _statTile(context, 'Badges', badges.length.toString(), AppTheme.successGreen),
               ],
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 32),
 
             // ── Badge Collection ─────────────────
-            _section('🏅 Badge Collection'),
-            const SizedBox(height: 10),
+            _sectionHeader('🏅 Achievement Badge Collection'),
+            SizedBox(height: 16),
             SizedBox(
-              height: 110,
+              height: 120,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.only(left: 4),
                 itemCount: badges.length,
-                itemBuilder: (context, index) => BadgeWidget(badge: badges[index], showProgress: false),
+                itemBuilder: (context, index) => Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: BadgeWidget(badge: badges[index], showProgress: false),
+                ),
               ),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 32),
 
             // ── Subject-wise Attendance ──────────
-            _section('📊 Subject Attendance'),
-            const SizedBox(height: 10),
+            _sectionHeader('📊 Subject-wise Attendance'),
+            SizedBox(height: 16),
             ...subjects.map((subject) => Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(14),
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: AppTheme.surfaceCard,
-                borderRadius: BorderRadius.circular(14),
+                color: Theme.of(context).cardColor,
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.02), blurRadius: 10)],
+                border: Border.all(color: Colors.black.withValues(alpha: 0.01)),
               ),
               child: Row(
                 children: [
@@ -108,57 +133,61 @@ class ProfileScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(subject.name,
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14)),
-                        const SizedBox(height: 6),
+                            style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.bold, fontSize: 15)),
+                        SizedBox(height: 12),
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(6),
                           child: LinearProgressIndicator(
                             value: subject.attendance / 100,
-                            backgroundColor: Colors.grey[800],
+                            backgroundColor: Colors.black.withValues(alpha: 0.05),
                             valueColor: AlwaysStoppedAnimation<Color>(subject.attendanceColor),
-                            minHeight: 6,
+                            minHeight: 8,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 20),
                   Text('${subject.attendance.toInt()}%',
-                      style: TextStyle(color: subject.attendanceColor, fontWeight: FontWeight.bold, fontSize: 16)),
+                      style: TextStyle(color: subject.attendanceColor, fontWeight: FontWeight.bold, fontSize: 18)),
                 ],
               ),
             )),
-            const SizedBox(height: 24),
+            SizedBox(height: 40),
           ],
         ),
       ),
     );
   }
 
-  Widget _statTile(String label, String value, Color color) {
+  Widget _statTile(BuildContext context, String label, String value, Color color) {
     return Expanded(
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 4),
-        padding: const EdgeInsets.all(16),
+        margin: const EdgeInsets.symmetric(horizontal: 6),
+        padding: const EdgeInsets.symmetric(vertical: 20),
         decoration: BoxDecoration(
-          color: AppTheme.surfaceCard,
-          borderRadius: BorderRadius.circular(14),
+          color: Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.02), blurRadius: 10)],
+          border: Border.all(color: Colors.black.withValues(alpha: 0.01)),
         ),
         child: Column(
           children: [
-            Text(value, style: TextStyle(color: color, fontSize: 22, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 4),
-            Text(label, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+            Text(value, style: TextStyle(color: color, fontSize: 24, fontWeight: FontWeight.bold)),
+            SizedBox(height: 4),
+            Text(label, style: TextStyle(color: Colors.grey, fontSize: 12, fontWeight: FontWeight.bold)),
           ],
         ),
       ),
     );
   }
 
-  Widget _section(String title) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Text(title, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+  Widget _sectionHeader(String title) {
+    return Row(
+      children: [
+        Text(title, style: TextStyle(color: Colors.grey.shade600, fontSize: 13, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
+        const Spacer(),
+      ],
     );
   }
 }
